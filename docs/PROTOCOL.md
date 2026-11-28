@@ -72,15 +72,13 @@ iPhone form, whole advertisement: 02 01 1a 1b 03 f9 08 49 89 64 23 87 3f 6e a3 b
 |---|---|---|---|
 | 0 | | `a2` | fixed in every capture |
 | 1-2 | | `1f 5a` | fixed; probably a device/remote id (never varied in anything seen) |
-| 3 | | `08` | fixed |
-| 4 | | `00` | fixed |
-| 5 | | `5a` | fixed |
+| 3-5 | | `08 00 5a` | fixed. The app's encoder address `5a 00 10`, byte order reversed and each byte bit-reversed (section 2a) |
 | 6-8 | **ident** | `ff ff ff` or `00 00 00` | `ff ff ff` in all 36 published Android captures; `00 00 00` from the one iPhone that was listened to. May identify the remote or the tree model; unknown |
-| 9 | **A** | counter | iPhone: goes up by one per press (the app restarted at `02` once). Published captures: random-looking values, spread within a command |
-| 10 | param | `08` | in every capture |
-| 11 | **command** | see section 4 | |
-| 12 | arg | `ff` | in every capture; no capture shows it varying |
-| 13 | **B** | usually `01` on the iPhone | see below |
+| 9 | **A** | counter | the app's **packet ID** (section 2a). iPhone: goes up by one per press (the app restarted at `02` once). Published captures: random-looking values, spread within a command |
+| 10 | param | `08` | the **product page**: which tree model the packet is for (section 2a). `08` in every capture from this model |
+| 11 | **command** | see section 4 | the app's **key** number |
+| 12 | arg | `ff` | in every capture; fixed `ff` in the app's code |
+| 13 | **B** | usually `01` on the iPhone | in the Android app, that key's **click counter**; see below |
 | 14-15 | CRC | little endian | over bytes 0-13 |
 
 ### B
@@ -94,6 +92,51 @@ iPhone form, whole advertisement: 02 01 1a 1b 03 f9 08 49 89 64 23 87 3f 6e a3 b
   stayed `02` on the command after it; after the app was restarted it was `01` again with A back at `02`. So B looks like state the app
   carries (a Dimmer press count, a Timer step), not a constant. What the tree does with it is not known: on the tree these notes come
   from, the Dimmer has no visible effect at any count.
+
+### 2a. What the Android app's own code says
+
+Everything above was worked out from the radio side. [StableEnough/ledup](https://github.com/StableEnough/ledup) (MIT) came at it from the other
+side: it rebuilt the encoder from the LEDUP 3.7 Android app and checked it byte for byte against the app's native library. Its
+[PROTOCOL.md](https://github.com/StableEnough/ledup/blob/main/PROTOCOL.md) is the fuller reference. Read against this page, it names the fields
+(compared on paper; the two encoders were not run against each other here):
+
+| this page | in the app's code |
+|---|---|
+| bytes 3-5 `08 00 5a` | a fixed encoder address `5a 00 10`, not a device address and not selectable |
+| bytes 6-8 ident | three fixed `ff` bytes at the start of the body (Android). The iPhone app sends `00 00 00` there; that project covers Android only |
+| byte 9, **A** | the packet ID: starts at 1, up by one per press of any key, wraps 255 to 1 |
+| byte 10, param | the product **page**: one number per product the app supports |
+| byte 11, command | the **key** number, from that product's own key table |
+| byte 12, arg | fixed `ff` |
+| byte 13, **B** | that key's click counter: starts at 0, up by one per press of that key, low byte only |
+
+**Products and pages.** The app has 16 products, each with its own page and key table. The tree these notes come from is `nctr010f`, page 8, and
+that is the product ID the online manuals for the Home Decorators Collection Grand Duchess trees say to enter in the app (this one is model
+21LE31010).
+
+| product ID | page | | product ID | page |
+|---|---|---|---|---|
+| wtrtd200f | 1 | | nptr043fm | 9 |
+| ptr043f | 2 | | nctr015f | 10 |
+| ptr002m | 3 | | ctr016f | 11 |
+| wtr116f | 4 | | ctr018f | 12 |
+| ptrs052f | 5 | | nctr016f | 13 |
+| ctr015f | 6 | | wtr136f | 253 |
+| ctr010f | 7 | | wtr005b | 254 |
+| nctr010f | 8 | | ctr003b | 255 |
+
+So a different model most likely needs a different byte 10 as well as different key numbers. That project's `commands.json` lists every
+product's keys; `tree.py raw` takes `--param` for the page. Only page 8 has been tried on a tree here.
+
+**The key table matches.** Its 13 keys for `nctr010f` are the 13 commands in section 4, number for number (it labels `0e` "Clock"). The demo
+cycle `1e` found by sweeping is not in the app's table.
+
+**This probably explains the K table under B.** If both counters rise by one on each press of the same key, then B minus A stays the same for
+that key within a session, which is the `B = A - K(command)` pattern in the published captures. That is an inference from the two descriptions,
+not something measured. The iPhone does not fit it: there B stayed `01` for most buttons.
+
+That project states its encoding has not been tried on real lights. The observations in section 5 here are from a real tree, so the two fill
+each other's gaps.
 
 ### CRC
 
@@ -143,8 +186,8 @@ The other 243 command numbers were not seen from the app. A full sweep on one tr
 
 ## 6. Unknown
 
-* The rule for B in the published style (the K table), and what B means on the iPhone beyond "usually `01`".
-* What bytes 1-2, 10 and 12 do (they never varied), and whether any command uses `arg`.
+* Why B on the iPhone is usually `01` when the Android app counts clicks there (section 2a), and what the tree does with it.
+* What bytes 0-2 are in the app's terms (section 2a covers 3-13), and whether a tree of another product accepts anything but its own page in byte 10.
 * Whether the ident bytes select a tree or a remote, and whether a second tree needs its own.
 * The Timer's hours, and what the Dimmer does on a model that dims.
 * Everything about command numbers not seen from the stock app.
@@ -161,4 +204,7 @@ Protocol **facts** only; no code was copied from any of them.
 * **NicoIIT/ha-ble-adv** (MIT license): documents the family this tree belongs to: the `F0 FF 6D B6 43` header, the 7-bit LFSR whitening with
   `0x11` feedback, and the "bit-reversed CCITT, bit-reversed result, little endian" CRC scheme. The seeds, CRC initial value, field layout and
   command numbers here are different and were found independently.
+* **[StableEnough/ledup](https://github.com/StableEnough/ledup)** (MIT license): the field names in section 2a, the product and page table, and the
+  confirmation of the key table come from its PROTOCOL.md and `commands.json`. Found after the work above was done; nothing here was derived from
+  its code.
 * Everything else is from listening to the stock app on one phone and trying packets on one tree.

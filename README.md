@@ -172,6 +172,9 @@ optional `published` style table in `settings/tree.json`. If you would rather dr
 
 **[NicoIIT/ha-ble-adv](https://github.com/NicoIIT/ha-ble-adv)** (MIT) documents the whitening and CRC family this kind of device belongs to. That pointed to the right kind of scheme; only facts were used, and no code was copied.
 
+**[StableEnough/ledup](https://github.com/StableEnough/ledup)** (MIT) rebuilt the encoder from the Android app's own code. It names the fields this project could only observe, lists all 16 products the app
+supports, and its key table for this tree matches the one mapped here by listening. See [docs/PROTOCOL.md](docs/PROTOCOL.md), section 2a. It also has a Home Assistant integration.
+
 ## License
 
 [MIT](LICENSE). The 36 packets from ottoxgam's repository are data from that project, credited above.
