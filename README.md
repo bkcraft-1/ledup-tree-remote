@@ -76,6 +76,9 @@ menu and it opens like an app (the Lab has its own icon).
 
 Another LEDUP model may use different command numbers. Do not guess; listen.
 
+The shipped table was mapped on a **Home Decorators Collection 9 ft Grand Duchess Balsam Fir LED Pre-lit Tree** (3,400 color-changing micro dot
+lights, ten light functions on the box). If yours is that model, the table should work as it is.
+
 1. Run `sudo python3 bin/tree_listen.py listen 90` (or tap **Listen 60 s** in the Lab) and press the stock app's buttons one at a time, writing the order down.
 2. Put the command bytes it prints into the `commands` table in `settings/tree.json`.
 3. Sweep the other numbers in the Lab, note what each does, and export the notes.
