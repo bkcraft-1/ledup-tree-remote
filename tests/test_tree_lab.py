@@ -423,6 +423,9 @@ class ServerTest(Base):
             self.assertIn(needle, page)
         self.assertIn('href=/lab', self.req("GET", "/")[1].decode())
         self.assertIn('href=/>Back', page)
+        self.assertIn("href=/lab.webmanifest", page)          # the Lab keeps its own manifest (start_url /lab) and title
+        self.assertIn("<title>Tree Lab</title>", page)
+        self.assertNotIn("href=/lab.webmanifest", self.req("GET", "/")[1].decode())
 
     def test_notes_api_round_trip_and_export(self):
         st, body = self.req("GET", "/api/lab")

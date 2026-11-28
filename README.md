@@ -8,8 +8,10 @@ Control a LEDUP Bluetooth Christmas tree from any Linux machine with a Bluetooth
 <p align="center">
   <img src="docs/img/main.png" alt="The main page: power, and one button per mode" width="300">
   &nbsp;&nbsp;
-  <img src="docs/img/lab.png" alt="The Lab page: all 256 command numbers, with a Recent strip" width="300">
+  <img src="docs/img/lab.png" alt="The Lab page: all 256 command numbers, with a filter bar and a legend" width="300">
 </p>
+
+Press and hold a code in the Lab to open its note sheet: [screenshot](docs/img/lab-note.png).
 
 ## What you get
 
