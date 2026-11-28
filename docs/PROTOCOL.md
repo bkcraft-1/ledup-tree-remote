@@ -151,14 +151,14 @@ The other 243 command numbers were not seen from the app. A full sweep on one tr
 * Whether the tree accepts the iPhone transport from a non-Apple radio.
 * Whether other models use the same whitening seeds and CRC (the family looks shared; the details here are from one tree).
 
-## Sources and licences
+## Sources and licenses
 
 Protocol **facts** only; no code was copied from any of them.
 
 * **[ottoxgam/LEDUP-Christmas-Tree](https://github.com/ottoxgam/LEDUP-Christmas-Tree)**: the 36 published Android packets in the ESPHome sketch
   `ledup_bridge.yaml`, which this work started from. Only the data (the packet bytes) is used here, as test vectors and as the optional
   `published` style table in `settings/tree.json`; nothing else from that repository is included.
-* **NicoIIT/ha-ble-adv** (MIT licence): documents the family this tree belongs to: the `F0 FF 6D B6 43` header, the 7-bit LFSR whitening with
+* **NicoIIT/ha-ble-adv** (MIT license): documents the family this tree belongs to: the `F0 FF 6D B6 43` header, the 7-bit LFSR whitening with
   `0x11` feedback, and the "bit-reversed CCITT, bit-reversed result, little endian" CRC scheme. The seeds, CRC initial value, field layout and
   command numbers here are different and were found independently.
 * Everything else is from listening to the stock app on one phone and trying packets on one tree.

@@ -1,7 +1,7 @@
 # LEDUP tree remote
 
 [![tests](https://github.com/bkcraft-1/ledup-tree-remote/actions/workflows/tests.yml/badge.svg)](https://github.com/bkcraft-1/ledup-tree-remote/actions/workflows/tests.yml)
-[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Control a LEDUP Bluetooth Christmas tree from any Linux machine with a Bluetooth adapter, from the command line or from a small web app on your phone. No ESP32 needed.
 
@@ -169,7 +169,7 @@ optional `published` style table in `settings/tree.json`. If you would rather dr
 
 **[NicoIIT/ha-ble-adv](https://github.com/NicoIIT/ha-ble-adv)** (MIT) documents the whitening and CRC family this kind of device belongs to. That pointed to the right kind of scheme; only facts were used, and no code was copied.
 
-## Licence
+## License
 
 [MIT](LICENSE). The 36 packets from ottoxgam's repository are data from that project, credited above.
 
